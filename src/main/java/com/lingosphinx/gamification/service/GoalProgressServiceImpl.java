@@ -42,12 +42,22 @@ public class GoalProgressServiceImpl implements GoalProgressService {
 
     @Override
     public void applyPending() {
-        var pending = goalProgressRepository.findTop100ByPropagatedAtIsNullOrderByIdAsc();
-        if (pending.isEmpty()) {
-            return;
+        var totalApplied = 0;
+        var run = 1;
+
+        while (true) {
+            var pending = goalProgressRepository.findTop100ByPropagatedAtIsNullOrderByIdAsc();
+            if(pending.isEmpty()) {
+                break;
+            }
+            log.info("Starting pending progress run={}, batchSize={}", run, pending.size());
+            pending.forEach(this::apply);
+            totalApplied += pending.size();
+            run++;
         }
-        log.info("Applying pending progress, count={}", pending.size());
-        pending.forEach(this::apply);
+        if (totalApplied > 0) {
+            log.info("Applied pending progress, total={}", totalApplied);
+        }
     }
 
     private void apply(GoalProgress progress) {

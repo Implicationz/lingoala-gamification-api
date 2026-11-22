@@ -13,7 +13,7 @@ public class GoalProgressScheduler {
 
     private final GoalProgressService goalProgressService;
 
-    @Scheduled(fixedDelay = 5000)
+    @Scheduled(fixedDelay = 1000)
     public void applyPendingProgress() {
         goalProgressService.applyPending();
     }

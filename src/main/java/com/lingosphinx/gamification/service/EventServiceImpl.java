@@ -12,14 +12,14 @@ import java.util.concurrent.CopyOnWriteArrayList;
 @Service
 public class EventServiceImpl implements EventService {
 
-    // No timeout: subscriptions stay open until the client disconnects.
-    private static final long NO_TIMEOUT = 0L;
+    // Subscriptions close after 30 minutes; clients reconnect automatically via EventSource.
+    private static final long SUBSCRIPTION_TIMEOUT_MS = 30 * 60 * 1000L;
 
     private final List<SseEmitter> subscribers = new CopyOnWriteArrayList<>();
 
     @Override
     public SseEmitter subscribe() {
-        var emitter = new SseEmitter(NO_TIMEOUT);
+        var emitter = new SseEmitter(SUBSCRIPTION_TIMEOUT_MS);
         subscribers.add(emitter);
         emitter.onCompletion(() -> subscribers.remove(emitter));
         emitter.onTimeout(() -> subscribers.remove(emitter));
