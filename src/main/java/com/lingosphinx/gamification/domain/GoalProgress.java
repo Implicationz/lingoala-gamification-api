@@ -26,10 +26,9 @@ public class GoalProgress extends BaseEntity {
     private Instant startedAt = Instant.EPOCH;
     @Builder.Default
     private Instant finishedAt = Instant.now();
-
-    public ProgressValue delta(double weight) {
-        return this.value.weighted(weight).difference(goal.getProgress().weighted(weight));
-    }
+    // Null until the scheduled scan has applied this progress to its goal and propagated it.
+    @Builder.Default
+    private Instant propagatedAt = null;
 
     public static GoalProgress of(Goal goal, ProgressValue value) {
         return GoalProgress.builder()

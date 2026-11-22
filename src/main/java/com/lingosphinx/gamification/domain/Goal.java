@@ -109,4 +109,9 @@ public class Goal extends BaseEntity {
     public boolean canApply(GoalProgress goalProgress) {
         return goalProgress.getValue().isGreater(this.progress);
     }
+
+    public void recalculateProgress() {
+        this.progress = this.objectives.stream().reduce(ProgressValue.ZERO, (acc, objective) -> acc.add(objective.progressValue()), ProgressValue::add);
+        this.lastProgress = Instant.now();
+    }
 }

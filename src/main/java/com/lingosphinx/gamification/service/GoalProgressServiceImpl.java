@@ -15,6 +15,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 
 @Slf4j
@@ -29,36 +30,42 @@ public class GoalProgressServiceImpl implements GoalProgressService {
     private final ApplicationEventPublisher eventPublisher;
 
     @Override
-    public GoalProgress progress(GoalProgress goalProgress) {
-        var goal = goalProgress.getGoal();
-
-        if(!goal.canApply(goalProgress)) {
-            return goalProgress;
-        }
-
-        eventPublisher.publishEvent(new GoalProgressCreatedEvent(goalProgressMapper.toDto(goalProgress)));
-
-        var wasComplete = goal.isComplete();
-        goal.apply(goalProgress);
-        var isComplete = goal.isComplete();
-
-        var savedProgress = goalProgressRepository.save(goalProgress);
-        log.info("Progress created successfully: id={}", savedProgress.getId());
-
-        if (!wasComplete && isComplete) {
-            eventPublisher.publishEvent(new GoalCompletedEvent(goal, savedProgress));
-        }
-        return savedProgress;
-    }
-
-    @Override
     public GoalProgressDto create(GoalProgressDto goalProgressDto) {
         var progress = goalProgressMapper.toEntity(goalProgressDto);
         var goal = goalRepository.findById(progress.getGoal().getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Goal not found"));
         progress.setGoal(goal);
-        var savedProgress = this.progress(progress);
+        var savedProgress = goalProgressRepository.save(progress);
+        log.info("Progress created successfully: id={}", savedProgress.getId());
         return goalProgressMapper.toDto(savedProgress);
+    }
+
+    @Override
+    public void applyPending() {
+        var pending = goalProgressRepository.findTop100ByPropagatedAtIsNullOrderByIdAsc();
+        if (pending.isEmpty()) {
+            return;
+        }
+        log.info("Applying pending progress, count={}", pending.size());
+        pending.forEach(this::apply);
+    }
+
+    private void apply(GoalProgress progress) {
+        var goal = progress.getGoal();
+
+        if (goal.canApply(progress)) {
+            var wasComplete = goal.isComplete();
+            goal.apply(progress);
+            // Synchronous, same transaction; propagated parent progress is only saved and applied on the next run.
+            eventPublisher.publishEvent(new GoalProgressCreatedEvent(progress));
+
+            if (!wasComplete && goal.isComplete()) {
+                eventPublisher.publishEvent(new GoalCompletedEvent(goal, progress));
+            }
+        }
+
+        progress.setPropagatedAt(Instant.now());
+        goalProgressRepository.save(progress);
     }
 
     @Override
@@ -72,8 +79,11 @@ public class GoalProgressServiceImpl implements GoalProgressService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<GoalProgressDto> readAll() {
-        var result = goalProgressRepository.findAll().stream()
+    public List<GoalProgressDto> readAll(Long goalId) {
+        var progresses = goalId == null
+                ? goalProgressRepository.findAll()
+                : goalProgressRepository.findAllByGoalId(goalId);
+        var result = progresses.stream()
                 .map(goalProgressMapper::toDto)
                 .toList();
         log.info("All progresss read successfully, count={}", result.size());

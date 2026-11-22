@@ -44,26 +44,17 @@ public class Objective extends BaseEntity {
         return objective;
     }
 
-    public GoalProgress propagation() {
+    public ProgressValue progressValue() {
         var progress = this.child.getProgress();
-        var propagation = GoalProgress.of(this.parent, progress.weighted(this.getWorth()));
+        return progress.weighted(this.getWorth());
+    }
+
+    public GoalProgress propagation() {
+        var propagation = GoalProgress.of(this.parent, this.progressValue());
         return propagation;
     }
 
     public double getWorth() {
         return this.getDefinition().getWorth();
-    }
-
-    public GoalProgress propagate(GoalProgress sourceProgress) {
-        var goal = this.parent;
-        var delta = sourceProgress.delta(this.getWorth());
-        var value = goal.getProgress().add(delta);
-        var progress = GoalProgress.builder()
-                .goal(goal)
-                .startedAt(sourceProgress.getStartedAt())
-                .finishedAt(sourceProgress.getFinishedAt())
-                .value(value)
-                .build();
-        return progress;
     }
 }

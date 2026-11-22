@@ -30,8 +30,8 @@ public class GoalProgressController {
     }
 
     @GetMapping
-    public ResponseEntity<List<GoalProgressDto>> readAll() {
-        return ResponseEntity.ok(goalProgressService.readAll());
+    public ResponseEntity<List<GoalProgressDto>> readAll(@RequestParam(name = "goal", required = false) Long goal) {
+        return ResponseEntity.ok(goalProgressService.readAll(goal));
     }
 
     @PutMapping("/{id}")

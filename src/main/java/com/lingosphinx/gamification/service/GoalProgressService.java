@@ -5,11 +5,11 @@ import com.lingosphinx.gamification.dto.GoalProgressDto;
 import java.util.List;
 
 public interface GoalProgressService {
-    GoalProgress progress(GoalProgress goalProgress);
+    void applyPending();
 
     GoalProgressDto create(GoalProgressDto progress);
     GoalProgressDto readById(Long id);
-    List<GoalProgressDto> readAll();
+    List<GoalProgressDto> readAll(Long goalId);
     GoalProgressDto update(Long id, GoalProgressDto progress);
     void delete(Long id);
 }

@@ -6,6 +6,7 @@ import com.lingosphinx.gamification.domain.IanaTimeZone;
 import com.lingosphinx.gamification.dto.HabitActivationDto;
 import com.lingosphinx.gamification.dto.HabitDto;
 import com.lingosphinx.gamification.event.HabitCompletedEvent;
+import com.lingosphinx.gamification.event.HabitProgressedEvent;
 import com.lingosphinx.gamification.exception.ResourceNotFoundException;
 import com.lingosphinx.gamification.mapper.HabitMapper;
 import com.lingosphinx.gamification.repository.*;
@@ -116,6 +117,7 @@ public class HabitServiceImpl implements HabitService {
         var wasComplete = existingHabit.isComplete();
         existingHabit.apply(habitDto.getProgress());
 
+        publisher.publishEvent(new HabitProgressedEvent(existingHabit));
         if(!wasComplete && existingHabit.isComplete()) {
             publisher.publishEvent(new HabitCompletedEvent(existingHabit));
         }

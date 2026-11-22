@@ -4,6 +4,7 @@ import com.lingosphinx.gamification.domain.Goal;
 import com.lingosphinx.gamification.domain.GoalProgress;
 import com.lingosphinx.gamification.domain.Objective;
 import com.lingosphinx.gamification.domain.ObjectiveDefinition;
+import com.lingosphinx.gamification.domain.ProgressValue;
 import com.lingosphinx.gamification.event.ObjectiveActivatedEvent;
 import com.lingosphinx.gamification.repository.*;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +22,6 @@ import java.util.stream.IntStream;
 @Transactional
 public class ObjectiveServiceImpl implements ObjectiveService {
 
-    private final GoalProgressService goalProgressService;
     private final ObjectiveDefinitionRepository objectiveDefinitionRepository;
     private final ObjectiveRepository objectiveRepository;
     private final GoalProgressRepository goalProgressRepository;
@@ -71,9 +71,18 @@ public class ObjectiveServiceImpl implements ObjectiveService {
     }
 
     @Override
-    public void propagate(Objective objective, GoalProgress goalProgress) {
-        var progress = objective.propagate(goalProgress);
-        var saved = goalProgressService.progress(progress);
+    public void propagate(Objective objective, GoalProgress sourceProgress) {
+        var parent = objective.getParent();
+        var value = objectiveRepository.findAllByParent(parent).stream()
+                .map(Objective::progressValue)
+                .reduce(ProgressValue.ZERO, ProgressValue::add);
+        var propagation = GoalProgress.builder()
+                .goal(parent)
+                .startedAt(sourceProgress.getStartedAt())
+                .finishedAt(sourceProgress.getFinishedAt())
+                .value(value)
+                .build();
+        var saved = goalProgressRepository.save(propagation);
         objective.setPropagation(saved);
     }
 }
