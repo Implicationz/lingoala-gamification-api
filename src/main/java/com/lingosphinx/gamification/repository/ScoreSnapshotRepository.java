@@ -16,7 +16,7 @@ public interface ScoreSnapshotRepository extends JpaRepository<ScoreSnapshot, Lo
     @Query("""
     update ScoreSnapshot s
     set s.amount = s.score.amount
-    where s.score.contestant.timeZone = :timeZone
+    where s.score.scoreboard.contestant.timeZone = :timeZone
       and s.score.lastProgress >= :begin
       and s.score.lastProgress < :end
       and s.renewalType = :renewalType

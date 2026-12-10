@@ -7,5 +7,5 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import java.util.Optional;
 
 public interface ScoreDefinitionRepository extends JpaRepository<ScoreDefinition, Long>, JpaSpecificationExecutor<ScoreDefinition> {
-    Optional<ScoreDefinition> findByZone_NameAndType_Name(String zone, String type);
+    Optional<ScoreDefinition> findByScoreboardDefinition_GoalZone_NameAndType_Name(String zone, String type);
 }

@@ -35,3 +35,4 @@ build/
 .env.prod
 
 firebase-service-account.json
+/liquibase/.env

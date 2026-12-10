@@ -1,19 +1,22 @@
 package com.lingosphinx.gamification.service;
 
 import com.lingosphinx.gamification.domain.Score;
-import com.lingosphinx.gamification.dto.ScoreActivationDto;
+import com.lingosphinx.gamification.domain.ScoreDefinition;
+import com.lingosphinx.gamification.domain.Scoreboard;
 import com.lingosphinx.gamification.dto.ScoreDto;
 import com.lingosphinx.gamification.exception.ResourceNotFoundException;
 import com.lingosphinx.gamification.mapper.ScoreMapper;
 import com.lingosphinx.gamification.repository.ScoreDefinitionRepository;
 import com.lingosphinx.gamification.repository.ScoreRepository;
 import com.lingosphinx.gamification.repository.ScoreSpecifications;
+import com.lingosphinx.gamification.repository.ScoreboardRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -23,16 +26,32 @@ public class ScoreServiceImpl implements ScoreService {
 
     private final ContestantService contestantService;
     private final ScoreDefinitionRepository scoreDefinitionRepository;
+    private final ScoreboardRepository scoreboardRepository;
     private final ScoreRepository scoreRepository;
     private final ScoreMapper scoreMapper;
 
 
     @Override
     public ScoreDto create(ScoreDto scoreDto) {
-        var score = scoreMapper.toEntity(scoreDto);
+        var score = Score.fromDefinition(findDefinition(scoreDto));
+        score.setScoreboard(findScoreboard(scoreDto));
         var savedScore = scoreRepository.save(score);
         log.info("Score created successfully: id={}", savedScore.getId());
         return scoreMapper.toDto(savedScore);
+    }
+
+    @Override
+    public Optional<ScoreDto> findUnique(ScoreDto scoreDto) {
+        return scoreRepository.findByDefinitionAndScoreboard(findDefinition(scoreDto), findScoreboard(scoreDto))
+                .map(scoreMapper::toDto);
+    }
+
+    private ScoreDefinition findDefinition(ScoreDto scoreDto) {
+        return scoreDefinitionRepository.getReferenceById(scoreDto.getDefinition().getId());
+    }
+
+    private Scoreboard findScoreboard(ScoreDto scoreDto) {
+        return scoreboardRepository.getReferenceById(scoreDto.getScoreboard().getId());
     }
 
     @Override
@@ -68,24 +87,6 @@ public class ScoreServiceImpl implements ScoreService {
     public void delete(Long id) {
         scoreRepository.deleteById(id);
         log.info("Score deleted successfully: id={}", id);
-    }
-
-    @Override
-    public ScoreDto activate(ScoreActivationDto scoreActivation) {
-        var contestant = contestantService.readCurrentContestant();
-        var spec = ScoreSpecifications.byZoneTypeAndContestant(scoreActivation.getZone(), scoreActivation.getType(), contestant);
-        var found = scoreRepository.findOne(spec);
-
-        var activated = found.orElseGet(() -> {
-            var definition = scoreDefinitionRepository.findByZone_NameAndType_Name(scoreActivation.getZone(), scoreActivation.getType())
-                    .orElseThrow(() -> new IllegalArgumentException("ScoreDefinition is invalid."));
-            var score = Score.fromDefinition(definition);
-            score.setContestant(contestant);
-            var savedScore = scoreRepository.save(score);
-            log.info("Score activated successfully: id={}", savedScore.getId());
-            return savedScore;
-        });
-        return this.scoreMapper.toDto(activated);
     }
 
     @Override

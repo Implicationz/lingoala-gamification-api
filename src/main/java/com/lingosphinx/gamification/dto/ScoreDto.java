@@ -16,7 +16,7 @@ public class ScoreDto {
 
     private Long id;
     private ScoreDefinitionDto definition;
-    private ContestantDto contestant;
+    private ScoreboardDto scoreboard;
     @Builder.Default
     private ProgressValue amount = ProgressValue.ZERO;
     @Builder.Default

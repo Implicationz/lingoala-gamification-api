@@ -11,7 +11,7 @@ import lombok.*;
 public class ScoreDefinitionDto {
 
     private Long id;
-    private GoalZoneDto zone;
+    private ScoreboardDefinitionDto scoreboardDefinition;
     private ScoreTypeDto type;
     private String name = "";
     private String image = "";

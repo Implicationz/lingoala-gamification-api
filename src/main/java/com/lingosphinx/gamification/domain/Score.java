@@ -11,8 +11,8 @@ import java.util.List;
 
 @BatchSize(size = 5)
 @Entity
-@Table(name = "score", uniqueConstraints = @UniqueConstraint(name = "uq_score_definition_contestant",
-        columnNames = {"definition_id", "contestant_id"}))
+@Table(name = "score", uniqueConstraints = @UniqueConstraint(name = "uq_score_definition_scoreboard",
+        columnNames = {"definition_id", "scoreboard_id"}))
 @SuperBuilder
 @RequiredArgsConstructor
 @AllArgsConstructor
@@ -24,7 +24,7 @@ public class Score extends BaseEntity {
     private ScoreDefinition definition;
 
     @ManyToOne(optional = false)
-    private Contestant contestant;
+    private Scoreboard scoreboard;
 
     @Builder.Default
     private ProgressValue amount = ProgressValue.ZERO;

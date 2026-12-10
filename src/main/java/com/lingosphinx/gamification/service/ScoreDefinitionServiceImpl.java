@@ -3,8 +3,8 @@ package com.lingosphinx.gamification.service;
 import com.lingosphinx.gamification.dto.ScoreDefinitionDto;
 import com.lingosphinx.gamification.exception.ResourceNotFoundException;
 import com.lingosphinx.gamification.mapper.ScoreDefinitionMapper;
-import com.lingosphinx.gamification.repository.GoalZoneRepository;
 import com.lingosphinx.gamification.repository.ScoreDefinitionRepository;
+import com.lingosphinx.gamification.repository.ScoreboardDefinitionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -19,12 +19,15 @@ import java.util.List;
 public class ScoreDefinitionServiceImpl implements ScoreDefinitionService {
 
     private final ScoreDefinitionRepository scoreDefinitionRepository;
-    private final GoalZoneRepository goalZoneRepository;
+    private final ScoreboardDefinitionRepository scoreboardDefinitionRepository;
     private final ScoreDefinitionMapper scoreDefinitionMapper;
 
     @Override
     public ScoreDefinitionDto create(ScoreDefinitionDto scoreDefinitionDto) {
         var scoreDefinition = scoreDefinitionMapper.toEntity(scoreDefinitionDto);
+        if (scoreDefinitionDto.getScoreboardDefinition() != null) {
+            scoreDefinition.setScoreboardDefinition(scoreboardDefinitionRepository.getReferenceById(scoreDefinitionDto.getScoreboardDefinition().getId()));
+        }
         var savedScoreDefinition = scoreDefinitionRepository.save(scoreDefinition);
         log.info("ScoreDefinition created successfully: id={}", savedScoreDefinition.getId());
         return scoreDefinitionMapper.toDto(savedScoreDefinition);
@@ -56,8 +59,8 @@ public class ScoreDefinitionServiceImpl implements ScoreDefinitionService {
 
         scoreDefinitionMapper.updateEntityFromDto(scoreDefinitionDto, existingScoreDefinition);
 
-        if (scoreDefinitionDto.getZone() != null && scoreDefinitionDto.getZone().getId() != null) {
-            existingScoreDefinition.setZone(goalZoneRepository.getReferenceById(scoreDefinitionDto.getZone().getId()));
+        if (scoreDefinitionDto.getScoreboardDefinition() != null) {
+            existingScoreDefinition.setScoreboardDefinition(scoreboardDefinitionRepository.getReferenceById(scoreDefinitionDto.getScoreboardDefinition().getId()));
         }
 
         log.info("ScoreDefinition updated successfully: id={}", existingScoreDefinition.getId());

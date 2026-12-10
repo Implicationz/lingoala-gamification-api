@@ -46,8 +46,8 @@ public class ExperienceListener {
         var scoreProgress = event.getProgress();
         var score = scoreProgress.getScore();
         var scoreDefinition = score.getDefinition();
-        var zone = scoreDefinition.getZone();
-        experienceProgressService.progress(score.getContestant(), zone, scoreProgress.calculateExperience());
+        var zone = scoreDefinition.getScoreboardDefinition().getGoalZone();
+        experienceProgressService.progress(score.getScoreboard().getContestant(), zone, scoreProgress.calculateExperience());
     }
 }
 

@@ -1,6 +1,5 @@
 package com.lingosphinx.gamification.controller;
 
-import com.lingosphinx.gamification.dto.ScoreActivationDto;
 import com.lingosphinx.gamification.dto.ScoreDto;
 import com.lingosphinx.gamification.service.ScoreService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -20,14 +19,11 @@ public class ScoreController {
 
     private final ScoreService scoreService;
 
-    @PostMapping("/activation")
-    public ResponseEntity<ScoreDto> activation(@RequestBody @Valid ScoreActivationDto scoreActivation) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(scoreService.activate(scoreActivation));
-    }
-
     @PostMapping
     public ResponseEntity<ScoreDto> create(@RequestBody @Valid ScoreDto score) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(scoreService.create(score));
+        var result = scoreService.findOrCreate(score);
+        var status = result.created() ? HttpStatus.CREATED : HttpStatus.OK;
+        return ResponseEntity.status(status).body(result.value());
     }
 
     @GetMapping("/{id}")
