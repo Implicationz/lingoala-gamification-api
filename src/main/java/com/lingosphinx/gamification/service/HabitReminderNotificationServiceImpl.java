@@ -1,8 +1,11 @@
 package com.lingosphinx.gamification.service;
 
+import com.lingoala.notification.dto.NotificationDto;
+import com.lingoala.notification.dto.NotificationIntentDto;
+import com.lingoala.notification.dto.ReceiverDto;
 import com.lingosphinx.gamification.client.NotificationClient;
+import com.lingosphinx.gamification.client.NotificationIntentClient;
 import com.lingosphinx.gamification.domain.HabitReminder;
-import com.lingosphinx.gamification.dto.NotificationDto;
 import com.lingosphinx.gamification.repository.HabitReminderRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,6 +21,16 @@ public class HabitReminderNotificationServiceImpl implements HabitReminderNotifi
 
     private final HabitReminderRepository habitReminderRepository;
     private final NotificationClient notificationClient;
+    private final NotificationIntentClient notificationIntentClient;
+    private volatile NotificationIntentDto remindersIntent;
+
+    protected NotificationIntentDto getRemindersIntent() {
+        if (remindersIntent == null) {
+            remindersIntent = notificationIntentClient.create(
+                    NotificationIntentDto.builder().key("reminders").build());
+        }
+        return remindersIntent;
+    }
 
     protected NotificationDto toNotification(HabitReminder habitReminder) {
         var habit = habitReminder.getHabit();
@@ -25,9 +38,10 @@ public class HabitReminderNotificationServiceImpl implements HabitReminderNotifi
         var zone = habit.getDefinition().getZone();
         var message = String.format("Reminder for habit: %s (%s)", name, zone.getName());
         return NotificationDto.builder()
+                .intent(getRemindersIntent())
                 .title("Habit Reminder")
                 .message(message)
-                .receiver(habit.getContestant().getUserId())
+                .receiver(ReceiverDto.builder().userId(habit.getContestant().getUserId()).build())
                 .build();
     }
 

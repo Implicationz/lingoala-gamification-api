@@ -1,6 +1,6 @@
 package com.lingosphinx.gamification.client;
 
-import com.lingosphinx.gamification.dto.NotificationDto;
+import com.lingoala.notification.dto.NotificationDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
