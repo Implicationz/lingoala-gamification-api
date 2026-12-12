@@ -5,7 +5,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-@FeignClient(name = "notification-service", url = "${notification.client.url}")
+@FeignClient(contextId = "notificationIntentClient", name = "notification-service", url = "${notification.client.url}")
 public interface NotificationIntentClient {
 
     /**
